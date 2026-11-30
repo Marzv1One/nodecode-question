@@ -78,7 +78,9 @@ Other... row to choice dialogs that switches to a free-text field."
 ;;; --- the tool the model calls -------------------------------------------------
 
 (nlk:define-contract ask-user
-  (:doc "Ask the operator a question in a floating dialog on their own screen and return the answer as text: the chosen option when you give choices, free text when you do not. Use it when a decision is theirs to make and the choices are small; never twice for the same thing in a row. The dialog closes itself after the section's timeout, default two minutes.")
+  (:doc "Ask the operator a question in a floating dialog on their own screen and return the answer as text: the chosen option when you give choices, free text when you do not. Use it when a decision is theirs to make; never twice for the same thing in a row. When the choices are a starting point rather than an exhaustive list, pass allow_other=yes so the dialog also offers an Other... row the operator can type into - the answer then comes back as whatever they typed. The dialog closes itself after the section's timeout, default two minutes.")
+  ("question" :text :required t
+              :doc "what to ask, one or two sentences")
   ("question" :text :required t
               :doc "what to ask, one or two sentences")
   ("choices" :text :default ""
