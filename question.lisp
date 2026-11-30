@@ -93,8 +93,8 @@ Other... row to choice dialogs that switches to a free-text field."
   (let ((other (string-downcase (string-trim '(#\Space #\Tab) (ask-user-allow-other report)))))
     (if (not (member other '("yes" "no") :test #'string=))
         "(question failed: allow_other must be yes or no)"
-        (ask-dialog (ask-user-question report)
-                    (ask-user-title report)
+        (ask-dialog (or (ask-user-question report) "")
+                    (or (ask-user-title report) "Question")
                     (split-choices (ask-user-choices report))
                     (or (setting :timeout) 120)
                     (string= other "yes")))))

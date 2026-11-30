@@ -12,12 +12,22 @@ const nanoui = @import("nanoui");
 const ui = nanoui.ui;
 
 const Request = struct {
-    question: []const u8 = "",
-    title: []const u8 = "Question",
+    question: ?[]const u8 = null,
+    title: ?[]const u8 = null,
     choices: [][]const u8 = &.{},
-    timeout: u64 = 120,
+    timeout: ?u64 = null,
     allow_other: bool = false,
 };
+
+fn reqQuestion(r: Request) []const u8 {
+    return r.question orelse "";
+}
+fn reqTitle(r: Request) []const u8 {
+    return r.title orelse "Question";
+}
+fn reqTimeout(r: Request) u64 {
+    return r.timeout orelse 120;
+}
 
 const Outcome = enum { answered, cancelled, timeout };
 
@@ -50,7 +60,7 @@ const State = struct {
         const th = c.theme;
         const col = ui.div(c).column().sizeFull().p(14).gap(10);
         defer col.end();
-        ui.text(c, s.req.question, .{ .size = 15, .wrap = true, .color = th.text });
+        ui.text(c, reqQuestion(s.req), .{ .size = 15, .wrap = true, .color = th.text });
         if (!s.showText()) {
             const row_h: f32 = 32;
             const gap: f32 = 6;
@@ -185,7 +195,7 @@ pub fn main(init: std.process.Init) !void {
     defer app.destroy();
     const height: f64 = if (req.choices.len > 0) 340 else 180;
     const win = try app.newWindow(.{
-        .title = req.title,
+        .title = reqTitle(req),
         .width = 480,
         .height = height,
         .resizable = false,
@@ -194,8 +204,9 @@ pub fn main(init: std.process.Init) !void {
         .content = .{ .view = .init(&state, State.view) },
     });
     state.win = win;
-    if (req.timeout > 0 and req.timeout <= 9223372036)
-        nanoui.App.after(req.timeout * 1000, &state, onTimeout);
+    const tmo = reqTimeout(req);
+    if (tmo > 0 and tmo <= 9223372036)
+        nanoui.App.after(tmo * 1000, &state, onTimeout);
     try app.run();
     if (state.outcome == null) state.outcome = .cancelled;
 
