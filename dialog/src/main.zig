@@ -184,10 +184,12 @@ pub fn main(init: std.process.Init) !void {
     const choices: [][]const u8 = req.choices orelse @as([][]const u8, &.{});
 
     // headless smoke test of the stdin/stdout JSON path: no window
-    if (init.environ_map.get("NODECODE_QUESTION_SELFTEST") != null) {
+    if (init.environ_map.get("NODECODE_QUESTION_SELFTEST")) |v| {
+        if (v.len == 0) {} else {
         const a = if (choices.len > 0) choices[0] else "selftest-answer";
         emit(w, "answered", "answer", a);
         std.process.exit(0);
+        }
     }
 
     var state = State{ .req = req, .choices = choices };
