@@ -12,15 +12,17 @@ Build (Zig 0.17.x):
     zig build -Doptimize=ReleaseFast
 
 Protocol — one JSON request on stdin
-`{"question":..., "title":..., "choices":[...], "timeout":N}`, one JSON answer
-on stdout: exit 0 `{"status":"answered","answer":...}`, exit 3
-`{"status":"cancelled"}` (Esc / window close), exit 4 `{"status":"timeout"}`,
-exit 2 `{"status":"invalid","error":...}`.
+`{"question":..., "title":..., "choices":[...], "timeout":N, "allow_other":bool}`
+(null fields are tolerated), one JSON answer on stdout: exit 0
+`{"status":"answered","answer":...}`, exit 3 `{"status":"cancelled"}` (Esc /
+window close), exit 4 `{"status":"timeout"}`, exit 2
+`{"status":"invalid","error":...}`.
 
 UI: always-on-top, skip-taskbar window. With `choices`, a scrollable list of
 rows (click, or Up/Down + Enter); without, a free-text field and an OK button
-(Enter submits). Esc cancels. The `timeout` seconds are enforced with a timer
-that closes the dialog.
+(Enter submits). With `allow_other` and choices, an extra "Other…" row switches
+the dialog to the free-text field. Esc cancels. The `timeout` seconds are
+enforced with a timer that closes the dialog.
 
 Headless smoke test of the stdin/stdout JSON path (no window):
 

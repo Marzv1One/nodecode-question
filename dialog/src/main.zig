@@ -14,7 +14,7 @@ const ui = nanoui.ui;
 const Request = struct {
     question: ?[]const u8 = null,
     title: ?[]const u8 = null,
-    choices: [][]const u8 = &.{},
+    choices: ?[][]const u8 = null,
     timeout: ?u64 = null,
     allow_other: bool = false,
 };
@@ -33,6 +33,7 @@ const Outcome = enum { answered, cancelled, timeout };
 
 const State = struct {
     req: Request,
+    choices: [][]const u8 = &.{},
     answer: ui.TextBuffer = .{},
     selected: usize = 0,
     other_mode: bool = false,
@@ -47,12 +48,12 @@ const State = struct {
     }
 
     fn showText(s: *const State) bool {
-        return s.req.choices.len == 0 or s.other_mode;
+        return s.choices.len == 0 or s.other_mode;
     }
 
     fn answerText(s: *const State) []const u8 {
-        if (!s.showText() and s.selected < s.req.choices.len)
-            return s.req.choices[s.selected];
+        if (!s.showText() and s.selected < s.choices.len)
+            return s.choices[s.selected];
         return s.answer.text();
     }
 
@@ -65,7 +66,7 @@ const State = struct {
             const row_h: f32 = 32;
             const gap: f32 = 6;
             const extra: usize = if (s.req.allow_other) 1 else 0;
-            const count = s.req.choices.len + extra;
+            const count = s.choices.len + extra;
             var rows = ui.list(c, .{
                 .count = count,
                 .row_height = row_h,
@@ -73,8 +74,8 @@ const State = struct {
                 .scroll_to = @as(f32, @floatFromInt(s.selected)) * (row_h + gap),
             });
             while (rows.next()) |i| {
-                const is_other = i == s.req.choices.len and extra == 1;
-                const label = if (is_other) "Other\xe2\x80\xa6 (type your own)" else s.req.choices[i];
+                const is_other = i == s.choices.len and extra == 1;
+                const label = if (is_other) "Other\xe2\x80\xa6 (type your own)" else s.choices[i];
                 const row = ui.div(c).row().h(row_h).wFull().px(10).rounded(8)
                     .itemsCenter()
                     .bg(if (i == s.selected) th.accent else th.surface);
@@ -97,7 +98,7 @@ const State = struct {
             if (c.input.key) |k| switch (k) {
                 .escape => s.finish(.cancelled),
                 .enter => {
-                    if (s.selected == s.req.choices.len and extra == 1)
+                    if (s.selected == s.choices.len and extra == 1)
                         s.other_mode = true
                     else
                         s.finish(.answered);
@@ -180,20 +181,21 @@ pub fn main(init: std.process.Init) !void {
     };
     defer parsed.deinit();
     const req = parsed.value;
+    const choices: [][]const u8 = req.choices orelse @as([][]const u8, &.{});
 
     // headless smoke test of the stdin/stdout JSON path: no window
     if (init.environ_map.get("NODECODE_QUESTION_SELFTEST") != null) {
-        const a = if (req.choices.len > 0) req.choices[0] else "selftest-answer";
+        const a = if (choices.len > 0) choices[0] else "selftest-answer";
         emit(w, "answered", "answer", a);
         std.process.exit(0);
     }
 
-    var state = State{ .req = req };
+    var state = State{ .req = req, .choices = choices };
     defer state.answer.deinit();
 
     const app = try nanoui.App.create(init, .{ .name = "nodecode-question" });
     defer app.destroy();
-    const height: f64 = if (req.choices.len > 0) 340 else 180;
+    const height: f64 = if (choices.len == 0) 180 else if (req.allow_other) 400 else 340;
     const win = try app.newWindow(.{
         .title = reqTitle(req),
         .width = 480,
