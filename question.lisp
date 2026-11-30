@@ -83,15 +83,21 @@ Other... row to choice dialogs that switches to a free-text field."
               :doc "what to ask, one or two sentences")
   ("choices" :text :default ""
              :doc "comma-separated options, e.g. yes,no,ask later; empty for a free-text answer")
+  ("allow_other" :text :default "no"
+                :doc "yes adds an Other... row to choice dialogs, which switches to a free-text field; ignored when choices is empty")
   ("title" :text :default "Question"
            :doc "the dialog window's title"))
 
 (defun ask (report)
   "The question tool: ask, and answer the answer."
-  (ask-dialog (ask-user-question report)
-              (ask-user-title report)
-              (split-choices (ask-user-choices report))
-              (or (setting :timeout) 120)))
+  (let ((other (string-downcase (string-trim '(#\Space #\Tab) (ask-user-allow-other report)))))
+    (if (not (member other '("yes" "no") :test #'string=))
+        "(question failed: allow_other must be yes or no)"
+        (ask-dialog (ask-user-question report)
+                    (ask-user-title report)
+                    (split-choices (ask-user-choices report))
+                    (or (setting :timeout) 120)
+                    (string= other "yes")))))
 
 ;;; --- /question, by hand -------------------------------------------------------
 
