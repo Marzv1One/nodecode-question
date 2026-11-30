@@ -84,7 +84,7 @@ Other... row to choice dialogs that switches to a free-text field."
   ("choices" :text :default ""
              :doc "comma-separated options, e.g. yes,no,ask later; empty for a free-text answer")
   ("allow_other" :text :default "no"
-                :doc "yes adds an Other... row to choice dialogs, which switches to a free-text field; ignored when choices is empty")
+                :doc "yes adds an Other... row to choice dialogs that switches to a free-text field, so the operator can answer with something not listed - use yes whenever the choices are not exhaustive; ignored when choices is empty")
   ("title" :text :default "Question"
            :doc "the dialog window's title"))
 
