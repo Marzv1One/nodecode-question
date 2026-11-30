@@ -58,15 +58,16 @@
                                (format nil "~%~a" stderr) "")))))))
       (error (c) (format nil "(question failed: ~a)" c)))))
 
-(defun ask-dialog (prompt title choices timeout)
-  "One dialog on the operator's screen; the answer as text."
+(defun ask-dialog (prompt title choices timeout &optional allow-other)
+  "One dialog on the operator's screen; the answer as text. ALLOW-OTHER adds an
+Other... row to choice dialogs that switches to a free-text field."
   (cond
     ((not (and (integerp timeout) (<= 1 timeout 9223372036)))
      "(question failed: timeout must be a positive integer of at most 9223372036 seconds)")
     (t
      (let ((binary (dialog-binary)))
        (if (probe-file binary)
-           (run-dialog binary prompt title choices timeout)
+           (run-dialog binary prompt title choices timeout allow-other)
            (let ((fallback (ui-pick-fallback)))
              (if (and fallback choices)
                  (or (nth-value 0 (funcall fallback prompt (coerce choices 'list)))
