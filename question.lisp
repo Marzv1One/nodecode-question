@@ -27,14 +27,15 @@
              (mapcar (lambda (s) (string-trim " " s))
                      (uiop:split-string (or text "") :separator ","))))
 
-(defun run-dialog (binary prompt title choices timeout)
+(defun run-dialog (binary prompt title choices timeout &optional allow-other)
   "Run the dialog exe once; return the answer as text, or a (no answer ...) note."
   (let ((request
-          (format nil "{\"question\":~a,\"title\":~a,\"choices\":~a,\"timeout\":~d}"
+          (format nil "{\"question\":~a,\"title\":~a,\"choices\":~a,\"timeout\":~d,\"allow_other\":~a}"
                   (shasht:write-json prompt nil)
                   (shasht:write-json title nil)
                   (shasht:write-json (coerce choices 'vector) nil)
-                  timeout)))
+                  timeout
+                  (if allow-other "true" "false"))))
     (handler-case
         (with-input-from-string (input request)
           (multiple-value-bind (output stderr code)

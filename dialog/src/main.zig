@@ -16,6 +16,7 @@ const Request = struct {
     title: []const u8 = "Question",
     choices: [][]const u8 = &.{},
     timeout: u64 = 120,
+    allow_other: bool = false,
 };
 
 const Outcome = enum { answered, cancelled, timeout };
@@ -24,6 +25,7 @@ const State = struct {
     req: Request,
     answer: ui.TextBuffer = .{},
     selected: usize = 0,
+    other_mode: bool = false,
     outcome: ?Outcome = null,
     win: ?*nanoui.Window = null,
 
@@ -34,8 +36,12 @@ const State = struct {
         }
     }
 
+    fn showText(s: *const State) bool {
+        return s.req.choices.len == 0 or s.other_mode;
+    }
+
     fn answerText(s: *const State) []const u8 {
-        if (s.req.choices.len > 0 and s.selected < s.req.choices.len)
+        if (!s.showText() and s.selected < s.req.choices.len)
             return s.req.choices[s.selected];
         return s.answer.text();
     }
@@ -45,25 +51,33 @@ const State = struct {
         const col = ui.div(c).column().sizeFull().p(14).gap(10);
         defer col.end();
         ui.text(c, s.req.question, .{ .size = 15, .wrap = true, .color = th.text });
-        if (s.req.choices.len > 0) {
+        if (!s.showText()) {
             const row_h: f32 = 32;
             const gap: f32 = 6;
+            const extra: usize = if (s.req.allow_other) 1 else 0;
+            const count = s.req.choices.len + extra;
             var rows = ui.list(c, .{
-                .count = s.req.choices.len,
+                .count = count,
                 .row_height = row_h,
                 .gap = gap,
                 .scroll_to = @as(f32, @floatFromInt(s.selected)) * (row_h + gap),
             });
             while (rows.next()) |i| {
+                const is_other = i == s.req.choices.len and extra == 1;
+                const label = if (is_other) "Other\xe2\x80\xa6 (type your own)" else s.req.choices[i];
                 const row = ui.div(c).row().h(row_h).wFull().px(10).rounded(8)
                     .itemsCenter()
                     .bg(if (i == s.selected) th.accent else th.surface);
                 defer row.end();
                 if (row.clicked()) {
-                    s.selected = i;
-                    s.finish(.answered);
+                    if (is_other) {
+                        s.other_mode = true;
+                    } else {
+                        s.selected = i;
+                        s.finish(.answered);
+                    }
                 }
-                ui.text(c, s.req.choices[i], .{
+                ui.text(c, label, .{
                     .size = 14,
                     .color = if (i == s.selected) th.accent_text else th.text,
                     .truncate = .ellipsis,
@@ -72,15 +86,23 @@ const State = struct {
             rows.end();
             if (c.input.key) |k| switch (k) {
                 .escape => s.finish(.cancelled),
-                .enter => s.finish(.answered),
+                .enter => {
+                    if (s.selected == s.req.choices.len and extra == 1)
+                        s.other_mode = true
+                    else
+                        s.finish(.answered);
+                },
                 .up => s.selected -|= 1,
                 .down => {
-                    if (s.selected + 1 < s.req.choices.len) s.selected += 1;
+                    if (s.selected + 1 < count) s.selected += 1;
                 },
                 else => {},
             };
         } else {
-            const tf = ui.textField(c, &s.answer, .{ .placeholder = "Your answer", .width = .fill });
+            const tf = ui.textField(c, &s.answer, .{
+                .placeholder = if (s.other_mode) "Type your own answer" else "Your answer",
+                .width = .fill,
+            });
             if (tf.submitted) {
                 if (s.answer.text().len > 0) s.finish(.answered) else s.finish(.cancelled);
             }
