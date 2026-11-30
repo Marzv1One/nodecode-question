@@ -1,5 +1,6 @@
 ;;;; question.lisp --- the question tool and /question: one floating dialog on
 ;;;; the operator's own screen, the answer back as the tool's result text.
+;;;; (Format strings here avoid literal "~/" - the FORMAT ~/fn/ directive.)
 ;;;;
 ;;;; The dialog is this cell's own nanoui exe (dialog/zig-out/bin/nodecode-question[.exe],
 ;;;; committed): JSON request on its stdin, JSON answer on stdout with an exit code.
