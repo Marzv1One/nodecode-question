@@ -1,0 +1,4 @@
+.zig-cache/
+zig-pkg/
+zig-out/bin/*.pdb
+zig-out/bin/nodecode-question

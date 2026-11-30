@@ -69,7 +69,7 @@
              (if (and fallback choices)
                  (or (nth-value 0 (funcall fallback prompt (coerce choices 'list)))
                      "(no answer: the picker was cancelled)")
-                 (format nil "(question failed: dialog exe not built: ~a; rebuild with `zig build -Doptimize=ReleaseFast` in ~/.nodecode/cells/marzv1one-question/dialog"
+                 (format nil "(question failed: dialog exe not built: ~a; rebuild with `zig build -Doptimize=ReleaseFast` in this cell's dialog/ folder (see dialog/README.md)"
                          binary))))))))
 
 ;;; --- the tool the model calls -------------------------------------------------
