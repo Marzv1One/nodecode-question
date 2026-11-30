@@ -71,7 +71,7 @@
                  (or (nth-value 0 (funcall fallback prompt (coerce choices 'list)))
                      "(no answer: the picker was cancelled)")
                  (format nil "(question failed: dialog exe not built: ~a; rebuild with `zig build -Doptimize=ReleaseFast` in this cell's dialog/ folder (see dialog/README.md)"
-                         binary)))))))))
+                         binary))))))))
 
 ;;; --- the tool the model calls -------------------------------------------------
 
